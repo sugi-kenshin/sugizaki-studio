@@ -1,42 +1,117 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#17264a">
 <title>ジム予約の練習（見本）</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#eef2f1;color:#18302c;font-family:"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.6}
-main{max-width:430px;margin:auto;min-height:100vh;background:#fff;padding:18px 18px 40px}
-h1{font-size:18px;margin:0}small,.s{font-size:13px;color:#5b706c}
-.clock{background:#12352f;color:#fff;border-radius:14px;text-align:center;padding:12px;margin:14px 0}
-.clock b{display:block;font-size:40px;line-height:1.2;font-variant-numeric:tabular-nums;letter-spacing:.5px}.clock span{font-size:14px;color:#b9d8d1}
-button{font:inherit;width:100%;min-height:56px;border:1px solid #c6d4d1;border-radius:12px;background:#fff;color:inherit;margin:5px 0;padding:8px 14px;text-align:left;touch-action:manipulation;cursor:pointer}
-button.p{background:#0e7c66;border-color:#0e7c66;color:#fff;font-weight:700;text-align:center;font-size:17px}
-.row{display:flex;gap:8px}.row button{text-align:center}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.grid button{text-align:center;padding:0;margin:0}
-input{font:inherit;font-size:18px;width:100%;height:52px;border:1px solid #c6d4d1;border-radius:12px;padding:0 12px;background:#fff}
-h2{font-size:16px;margin:16px 0 6px}.r{border-radius:12px;padding:12px 14px;margin:12px 0;font-weight:700;font-size:19px;background:#e2f4ee;color:#0b5f4e}.r.ng{background:#fde9e5;color:#a32c15}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td{padding:8px 2px;border-bottom:1px solid #e3eae8}td:last-child{text-align:right;font-weight:700}
-</style></head><body><main>
-<h1>ジム予約の練習</h1><small>見本です。本物の予約サイトにはつながりません。</small>
-<div class="clock"><span id="t"></span><b id="c"></b><span id="d"></span></div><div id="v"></div>
-</main><script>
-var $=function(i){return document.getElementById(i)},target=0,marks=[],step=-1,hist=[];
+:root{--navy:#17264a;--ink:#1c2436;--sub:#5c667c;--line:#dfe3ec;--bg:#f3f5f9;--go:#d2430f;--ok:#0b7a53;--ng:#bd2626}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#dfe3ea;color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;font-size:16px;line-height:1.55}
+#app{max-width:430px;margin:auto;min-height:100vh;min-height:100dvh;background:var(--bg);position:relative}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid #7aa2ff;outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+/* 時計 */
+.clock{background:var(--navy);color:#fff;padding:22px 20px 24px}
+.clock .t{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:#c0cae2}
+.clock .t strong{font-size:17px;color:#fff}
+.big{font-size:min(54px,14.2vw);line-height:1.1;font-weight:700;margin-top:12px;letter-spacing:-.5px;white-space:nowrap}
+.big i{font-style:normal;font-size:.6em;color:#ffb08f;margin-left:1px}
+/* 練習中の細い帯 */
+.bar{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 16px}
+.bar div{flex:1;min-width:0}.bar small{display:block;font-size:12px;color:#c0cae2;line-height:1.3}
+.bar b{font-size:27px;line-height:1.15;white-space:nowrap}.bar b.hot{color:#ffb08f}
+.bar button{font-size:14px;border:1px solid #60709a;border-radius:8px;padding:0 14px;height:44px}
+.box{padding:20px 16px}
+h2{font-size:17px;margin:0 0 10px;line-height:1.4}
+.cta{display:block;width:100%;min-height:60px;border-radius:10px;background:var(--go);color:#fff;font-weight:700;font-size:18px;text-align:center}
+.cta:active{background:#a93308}
+.sub{display:block;width:100%;min-height:52px;border-radius:10px;background:#fff;border:1px solid #b9c2d4;font-weight:700;text-align:center}
+.sub:active{background:#e9edf5}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.set{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:10px}
+.set input{font:inherit;font-size:18px;min-width:0;width:100%;height:52px;border:1px solid #b9c2d4;border-radius:10px;background:#fff;padding:0 12px;color:inherit}
+.set .sub{width:auto;padding:0 16px}
+.err{color:var(--ng);font-size:14px;margin:8px 0 0}
+.note{font-size:13px;color:var(--sub);margin:24px 0 0}
+/* 予約サイト */
+.site{background:#fff;min-height:calc(100vh - 64px)}
+.sh{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line);font-weight:700}
+.sh span{font-weight:400;font-size:13px;color:var(--sub)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid var(--line);text-align:center;font-size:12px;color:var(--sub)}
+.days div{padding:8px 0}.days b{display:block;font-size:18px;color:var(--ink);line-height:1.3}
+.days .on{background:#e9eefb;box-shadow:inset 0 -3px #2f56b8}.days .on,.days .on b{color:#234391}
+.pg{display:grid;grid-template-columns:60px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;padding:15px 16px;border-bottom:1px solid var(--line);min-height:82px}
+button.pg:active{background:#eef2fb}
+.pg .tm{font-weight:700;font-size:18px;line-height:1.25}.pg .tm small{display:block;font-weight:400;font-size:12px;color:var(--sub)}
+.pg .nm{font-weight:700}.pg .nm small{display:block;font-weight:400;font-size:13px;color:var(--sub)}
+.st{font-size:13px;font-weight:700;color:#234391;border:1px solid #234391;border-radius:6px;padding:5px 9px}
+.st.x{color:#6a7286;border-color:transparent;font-weight:400}
+.foot{padding:16px}
+.wait{text-align:center;font-size:14px;color:var(--sub);margin:0 0 10px}
+.pick{padding:14px 16px;background:#f3f5f9;border-bottom:1px solid var(--line);font-weight:700}
+.pick small{display:block;font-weight:400;font-size:13px;color:var(--sub)}
+.floor{padding:18px 16px}
+.mirror{text-align:center;font-size:13px;color:var(--sub);border-top:5px solid #b4c0d8;padding:6px 0 14px}
+.seats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.seats button{height:54px;border-radius:8px;border:2px solid #2f56b8;color:#234391;font-weight:700;font-size:17px;background:#fff}
+.seats button:active{background:#2f56b8;color:#fff}
+.seats button:disabled{border-color:#e3e7ef;background:#e3e7ef;color:#8891a5;font-weight:400;cursor:default}
+.key{display:flex;gap:18px;font-size:13px;color:var(--sub);margin-top:16px}
+.key i{display:inline-block;width:14px;height:14px;border-radius:3px;border:2px solid #2f56b8;vertical-align:-2px;margin-right:6px}.key i.g{background:#e3e7ef;border-color:#e3e7ef}
+dl{margin:0;padding:6px 16px}dl div{display:flex;padding:14px 0;border-bottom:1px solid var(--line)}dt{width:96px;color:var(--sub);font-size:14px}dd{margin:0;font-weight:700}
+/* 結果 */
+.res{padding:26px 20px 24px;color:#fff;background:var(--ok)}.res.ng{background:var(--ng)}
+.res p{margin:0;font-weight:700;font-size:17px}.res .v{font-size:56px;font-weight:700;line-height:1.15;margin-top:8px;white-space:nowrap}.res .v small{font-size:22px;margin-left:4px}
+.res .m{font-weight:400;font-size:15px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.lap{margin-top:13px}.lap div{display:flex;justify-content:space-between;font-size:15px}.lap b{font-size:17px}
+.lap i{display:block;height:8px;border-radius:2px;background:#2f56b8;margin-top:4px;min-width:3px}.lap.slow i{background:var(--go)}.lap.slow b{color:var(--go)}
+.tot{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);margin-top:16px;padding-top:12px;font-weight:700}.tot b{font-size:22px}
+.hist{width:100%;border-collapse:collapse;font-size:15px}.hist th{font-weight:400;font-size:13px;color:var(--sub);text-align:right;padding:0 0 6px}.hist th:first-child,.hist td:first-child{text-align:left}
+.hist td{padding:10px 0;border-top:1px solid var(--line);text-align:right}.hist .f{color:var(--ng)}.hist .b{font-weight:700;color:var(--ok)}
+.act{display:grid;gap:10px}
+</style></head><body><div id="app"></div>
+<script>
+var app=document.getElementById('app'),target=0,wait=10,marks=[],step=-1,prog=null,seat=0,log=[];
+var KEY='yoyaku-renshu-v2';try{log=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){log=[]}
 var names=['予約画面に入る','プログラムを選ぶ','場所を選ぶ','予約を確定する'];
-function p(n,l){return String(n).padStart(l||2,'0')}
-function hms(t,c){var d=new Date(t);return p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())+(c?'.'+p(Math.floor(d.getMilliseconds()/10)):'')}
-function sec(ms){return (Math.floor(Math.abs(ms)/10)/100).toFixed(2)+'秒'}
+var progs=[['10:30','11:15','はじめてヨガ','第1スタジオ',8],['11:30','12:15','エアロビクス 初級','第1スタジオ',0],['13:00','13:45','ダンスフィットネス','第2スタジオ',5],['14:00','14:30','ストレッチ','第2スタジオ',11]];
+var order=[3,8,2,4,7,9,13,15,18,12,1,5,14,17,6];
+function $(i){return document.getElementById(i)}
+function p(n){return String(n).padStart(2,'0')}
 function now(){return performance.timeOrigin+performance.now()}
-function tick(){var n=now();$('c').textContent=hms(n,1);$('t').textContent=target?'受付開始 '+hms(target):'いまの時刻';
- $('d').textContent=target&&step===0?(n<target?'あと '+sec(target-n):'受付中'):'';requestAnimationFrame(tick)}
-function btn(t,f,c){return '<button class="'+(c||'')+'" onclick="'+f+'">'+t+'</button>'}
-function home(){step=-1;target=0;$('v').innerHTML='<h2>受付開始をいつにしますか</h2><div class="row">'+btn('10秒後','go(10)','p')+btn('30秒後','go(30)','p')+'</div><h2>時刻を決めて練習する</h2><input id="i" type="time" step="1" value="'+hms(now()+60000)+'" aria-label="受付開始の時刻">'+btn('この時刻で始める','at()')+'<p class="s" id="e"></p>'+
- (hist.length?'<h2>これまでの記録</h2><table>'+hist.map(function(h){return '<tr><td>'+h[0]+'</td><td>'+h[1]+'</td></tr>'}).join('')+'</table>':'')}
-function go(s){target=Math.ceil(now()/1000)*1000+s*1000;start()}
-function at(){var a=$('i').value.split(':'),d=new Date();if(a.length<2)return;d.setHours(+a[0],+a[1],+(a[2]||0),0);if(+d<=now()){$('e').textContent='もう過ぎた時刻です。少し先の時刻にしてください。';return}target=+d;start()}
-function start(){marks=[];step=0;$('v').innerHTML='<h2>受付開始ちょうどに押してください</h2>'+btn(names[0],'hit()','p')+btn('やめる','home()')}
-function hit(){var n=now();if(step===0&&n<target){hist.unshift(['フライング','−'+sec(target-n)]);hist.length=Math.min(hist.length,8);step=-1;
- $('v').innerHTML='<div class="r ng">フライング（失敗）<br>'+sec(target-n)+' 早く押しました</div>'+btn('もう一度','home()','p');return}
+function hms(t){var d=new Date(t);return p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())}
+function cs(t){return p(Math.floor(new Date(t).getMilliseconds()/10))}
+function s2(ms){return (Math.floor(Math.abs(ms)/10)/100).toFixed(2)}
+function lesson(){var d=new Date();d.setDate(d.getDate()+7);return d}
+function dstr(d){return (d.getMonth()+1)+'月'+d.getDate()+'日（'+'日月火水木金土'[d.getDay()]+'）'}
+function best(){var b=null;log.forEach(function(h){if(h.ok&&(b===null||h.all<b))b=h.all});return b}
+function add(h){log.unshift(h);var b=best(),keep=log.slice(0,20);if(b!==null&&!keep.some(function(x){return x.ok&&x.all===b}))keep.push(log.filter(function(x){return x.ok&&x.all===b})[0]);log=keep;try{localStorage.setItem(KEY,JSON.stringify(log))}catch(e){}}
+function show(h){app.innerHTML=h;window.scrollTo(0,0)}
+function tick(){var n=now(),c=$('clk'),r=$('run');
+ if(c)c.innerHTML=hms(n)+'<i>.'+cs(n)+'</i>';
+ if(r){r.textContent=hms(n)+'.'+cs(n);r.className='num'+(n>=target-3000?' hot':'');$('lbl').textContent=n<target?'受付開始 '+hms(target)+'　あと'+Math.ceil((target-n)/1000)+'秒':'受付開始から '+s2(n-target)+'秒'}
+ requestAnimationFrame(tick)}
+function history(){if(!log.length)return '';var b=best();
+ return '<div class="card"><h2>これまでの記録</h2><table class="hist num"><tr><th>結果</th><th>入るまで</th><th>予約完了</th></tr>'+log.slice(0,6).map(function(h){return h.ok?'<tr><td>成功'+(h.all===b?' <span class="b">自己ベスト</span>':'')+'</td><td>+'+s2(h.inn)+'秒</td><td>'+s2(h.all)+'秒</td></tr>':'<tr><td class="f">フライング</td><td class="f">−'+s2(h.inn)+'秒</td><td>なし</td></tr>'}).join('')+'</table></div>'}
+function home(){step=-1;var b=best();
+ show('<div class="clock"><div class="t"><strong>ジム予約の練習</strong><span class="num">'+(b===null?'見本':'自己ベスト '+s2(b)+'秒')+'</span></div><div class="big num" id="clk"></div></div><div class="box"><h2>受付開始まで、何秒で練習しますか</h2><div class="two"><button class="cta" onclick="go(10)">10秒後</button><button class="cta" onclick="go(30)">30秒後</button></div><h2 style="margin-top:26px">本番と同じ時刻で練習する</h2><div class="set"><input id="i" type="time" step="1" value="'+hms(Math.ceil(now()/60000)*60000+60000)+'" aria-label="受付開始の時刻"><button class="sub" onclick="at()">始める</button></div><p class="err" id="e" role="alert"></p><div style="height:18px"></div>'+history()+'<p class="note">見本のため、画面の中身は仮のものです。本物の予約サイトにはつながりません。記録はこのスマホの中だけに残ります。</p></div>')}
+function go(s){wait=s;target=Math.floor(now()/1000)*1000+s*1000;start()}
+function at(){var a=$('i').value.split(':'),d=new Date();if(a.length<2){$('e').textContent='時刻を入れてください。';return}d.setHours(+a[0],+a[1],+(a[2]||0),0);if(+d<=now()){$('e').textContent='もう過ぎた時刻です。少し先の時刻にしてください。';return}wait=10;target=+d;start()}
+function site(t,h){show('<div class="bar"><div><small id="lbl" class="num"></small><b id="run" class="num"></b></div><button onclick="home()">やめる</button></div><div class="site"><div class="sh">'+t+'<span>プログラム予約</span></div>'+h+'</div>')}
+function days(){var h='',l=lesson();for(var i=-6;i<=0;i++){var d=new Date(l);d.setDate(d.getDate()+i);h+='<div class="num'+(i===0?' on':'')+'">'+'日月火水木金土'[d.getDay()]+'<b>'+d.getDate()+'</b></div>'}return '<div class="days">'+h+'</div>'}
+function row(x,i,open){var full=!x[4],t=open&&!full?'button':'div';return '<'+t+' class="pg"'+(t==='button'?' onclick="hit('+i+')"':'')+'><span class="tm num">'+x[0]+'<small>〜'+x[1]+'</small></span><span class="nm">'+x[2]+'<small>'+x[3]+'</small></span><span class="st'+(open&&!full?'':' x')+'">'+(open?(full?'満員':'残り'+x[4]):'受付前')+'</span></'+t+'>'}
+function start(){marks=[];step=0;site(dstr(lesson()),days()+'<div class="foot"><p class="wait">受付開始ちょうどに押してください</p><button class="cta" onclick="hit()">予約画面に入る</button></div>'+progs.slice(0,3).map(function(x,i){return row(x,i,false)}).join(''))}
+function hit(v){var n=now();
+ if(step===0&&n<target){step=-1;add({ok:0,inn:target-n});show('<div class="res ng" role="status"><p>フライング（失敗）</p><div class="v num">−'+s2(target-n)+'<small>秒</small></div><p class="m">受付開始より早く押しました</p></div><div class="box">'+again()+history()+'</div>');return}
  marks.push(n);step++;
- if(step===1)$('v').innerHTML='<h2>プログラムを選ぶ</h2>'+['ヨガ 10:30〜11:15','エアロビクス 11:30〜12:15','ズンバ 13:00〜13:45'].map(function(x){return btn(x,'hit()')}).join('');
- if(step===2){var h='';for(var i=1;i<=12;i++)h+=btn(i,'hit()');$('v').innerHTML='<h2>場所を選ぶ</h2><div class="grid">'+h+'</div>'}
- if(step===3)$('v').innerHTML='<h2>この内容で予約しますか</h2>'+btn('予約を確定する','hit()','p');
- if(step===4){var l=target;hist.unshift(['成功（入るまで '+sec(marks[0]-target)+'）','全部で '+sec(n-target)]);hist.length=Math.min(hist.length,8);
- $('v').innerHTML='<div class="r">予約できました<br>受付開始から '+sec(n-target)+'</div><table>'+marks.map(function(m,i){var r='<tr><td>'+(i+1)+'. '+names[i]+'</td><td>'+sec(m-l)+'</td></tr>';l=m;return r}).join('')+'</table>'+btn('もう一度','home()','p')}}
+ if(step===1)site(dstr(lesson()),days()+progs.map(function(x,i){return row(x,i,true)}).join(''));
+ if(step===2){prog=progs[v];var h='',taken=order.slice(0,20-prog[4]);for(var i=1;i<=20;i++)h+='<button class="num"'+(taken.indexOf(i)>=0?' disabled':' onclick="hit('+i+')"')+'>'+i+'</button>';site('場所を選ぶ','<div class="pick">'+prog[2]+'<small class="num">'+dstr(lesson())+' '+prog[0]+'〜'+prog[1]+'</small></div><div class="floor"><div class="mirror">鏡・インストラクター側</div><div class="seats">'+h+'</div><div class="key"><span><i></i>空き</span><span><i class="g"></i>予約済み</span></div></div>')}
+ if(step===3){seat=v;site('予約内容の確認','<dl class="num"><div><dt>日にち</dt><dd>'+dstr(lesson())+'</dd></div><div><dt>時間</dt><dd>'+prog[0]+'〜'+prog[1]+'</dd></div><div><dt>プログラム</dt><dd>'+prog[2]+'</dd></div><div><dt>場所</dt><dd>'+prog[3]+' '+seat+'番</dd></div></dl><div class="foot"><button class="cta" onclick="hit()">予約を確定する</button></div>')}
+ if(step===4)done(n)}
+function again(){return '<div class="act" style="margin-bottom:20px"><button class="cta" onclick="go('+wait+')">もう一度（'+wait+'秒後）</button><button class="sub" onclick="home()">最初の画面へ</button></div>'}
+function done(n){var old=best(),all=n-target,l=target,laps=marks.map(function(m){var r=m-l;l=m;return r}),mx=Math.max.apply(null,laps);add({ok:1,inn:laps[0],all:all});
+ var c=old===null?'最初の記録です':all<old?'自己ベスト更新（'+s2(old-all)+'秒短縮）':'自己ベストまで あと'+s2(all-old)+'秒';
+ show('<div class="res" role="status"><p>予約できました</p><div class="v num">'+s2(all)+'<small>秒</small></div><p class="m num">'+c+'</p></div><div class="box"><div class="card"><h2>工程ごとのタイム</h2>'+laps.map(function(x,i){return '<div class="lap num'+(x===mx?' slow':'')+'"><div><span>'+(i+1)+'. '+names[i]+'</span><b>'+s2(x)+'秒</b></div><i style="width:'+(x/mx*100)+'%"></i></div>'}).join('')+'<p class="note" style="margin-top:14px">いちばん時間がかかった工程は「'+names[laps.indexOf(mx)]+'」です。</p></div>'+again()+history()+'</div>')}
 home();tick();
 </script></body></html>
