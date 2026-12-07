@@ -1,0 +1,42 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>ジム予約の練習（見本）</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef2f1;color:#18302c;font-family:"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.6}
+main{max-width:430px;margin:auto;min-height:100vh;background:#fff;padding:18px 18px 40px}
+h1{font-size:18px;margin:0}small,.s{font-size:13px;color:#5b706c}
+.clock{background:#12352f;color:#fff;border-radius:14px;text-align:center;padding:12px;margin:14px 0}
+.clock b{display:block;font-size:40px;line-height:1.2;font-variant-numeric:tabular-nums;letter-spacing:.5px}.clock span{font-size:14px;color:#b9d8d1}
+button{font:inherit;width:100%;min-height:56px;border:1px solid #c6d4d1;border-radius:12px;background:#fff;color:inherit;margin:5px 0;padding:8px 14px;text-align:left;touch-action:manipulation;cursor:pointer}
+button.p{background:#0e7c66;border-color:#0e7c66;color:#fff;font-weight:700;text-align:center;font-size:17px}
+.row{display:flex;gap:8px}.row button{text-align:center}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.grid button{text-align:center;padding:0;margin:0}
+input{font:inherit;font-size:18px;width:100%;height:52px;border:1px solid #c6d4d1;border-radius:12px;padding:0 12px;background:#fff}
+h2{font-size:16px;margin:16px 0 6px}.r{border-radius:12px;padding:12px 14px;margin:12px 0;font-weight:700;font-size:19px;background:#e2f4ee;color:#0b5f4e}.r.ng{background:#fde9e5;color:#a32c15}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td{padding:8px 2px;border-bottom:1px solid #e3eae8}td:last-child{text-align:right;font-weight:700}
+</style></head><body><main>
+<h1>ジム予約の練習</h1><small>見本です。本物の予約サイトにはつながりません。</small>
+<div class="clock"><span id="t"></span><b id="c"></b><span id="d"></span></div><div id="v"></div>
+</main><script>
+var $=function(i){return document.getElementById(i)},target=0,marks=[],step=-1,hist=[];
+var names=['予約画面に入る','プログラムを選ぶ','場所を選ぶ','予約を確定する'];
+function p(n,l){return String(n).padStart(l||2,'0')}
+function hms(t,c){var d=new Date(t);return p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())+(c?'.'+p(Math.floor(d.getMilliseconds()/10)):'')}
+function sec(ms){return (Math.floor(Math.abs(ms)/10)/100).toFixed(2)+'秒'}
+function now(){return performance.timeOrigin+performance.now()}
+function tick(){var n=now();$('c').textContent=hms(n,1);$('t').textContent=target?'受付開始 '+hms(target):'いまの時刻';
+ $('d').textContent=target&&step===0?(n<target?'あと '+sec(target-n):'受付中'):'';requestAnimationFrame(tick)}
+function btn(t,f,c){return '<button class="'+(c||'')+'" onclick="'+f+'">'+t+'</button>'}
+function home(){step=-1;target=0;$('v').innerHTML='<h2>受付開始をいつにしますか</h2><div class="row">'+btn('10秒後','go(10)','p')+btn('30秒後','go(30)','p')+'</div><h2>時刻を決めて練習する</h2><input id="i" type="time" step="1" value="'+hms(now()+60000)+'" aria-label="受付開始の時刻">'+btn('この時刻で始める','at()')+'<p class="s" id="e"></p>'+
+ (hist.length?'<h2>これまでの記録</h2><table>'+hist.map(function(h){return '<tr><td>'+h[0]+'</td><td>'+h[1]+'</td></tr>'}).join('')+'</table>':'')}
+function go(s){target=Math.ceil(now()/1000)*1000+s*1000;start()}
+function at(){var a=$('i').value.split(':'),d=new Date();if(a.length<2)return;d.setHours(+a[0],+a[1],+(a[2]||0),0);if(+d<=now()){$('e').textContent='もう過ぎた時刻です。少し先の時刻にしてください。';return}target=+d;start()}
+function start(){marks=[];step=0;$('v').innerHTML='<h2>受付開始ちょうどに押してください</h2>'+btn(names[0],'hit()','p')+btn('やめる','home()')}
+function hit(){var n=now();if(step===0&&n<target){hist.unshift(['フライング','−'+sec(target-n)]);hist.length=Math.min(hist.length,8);step=-1;
+ $('v').innerHTML='<div class="r ng">フライング（失敗）<br>'+sec(target-n)+' 早く押しました</div>'+btn('もう一度','home()','p');return}
+ marks.push(n);step++;
+ if(step===1)$('v').innerHTML='<h2>プログラムを選ぶ</h2>'+['ヨガ 10:30〜11:15','エアロビクス 11:30〜12:15','ズンバ 13:00〜13:45'].map(function(x){return btn(x,'hit()')}).join('');
+ if(step===2){var h='';for(var i=1;i<=12;i++)h+=btn(i,'hit()');$('v').innerHTML='<h2>場所を選ぶ</h2><div class="grid">'+h+'</div>'}
+ if(step===3)$('v').innerHTML='<h2>この内容で予約しますか</h2>'+btn('予約を確定する','hit()','p');
+ if(step===4){var l=target;hist.unshift(['成功（入るまで '+sec(marks[0]-target)+'）','全部で '+sec(n-target)]);hist.length=Math.min(hist.length,8);
+ $('v').innerHTML='<div class="r">予約できました<br>受付開始から '+sec(n-target)+'</div><table>'+marks.map(function(m,i){var r='<tr><td>'+(i+1)+'. '+names[i]+'</td><td>'+sec(m-l)+'</td></tr>';l=m;return r}).join('')+'</table>'+btn('もう一度','home()','p')}}
+home();tick();
+</script></body></html>
