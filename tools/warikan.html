@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>忘年会の傾斜割り勘｜部長はいくら多く払うのか</title>
+<meta name="description" content="上司は多め、新人と飲まない人は少なめ。会計と人数を入れると、500円単位で割ってLINEに貼る文まで出ます。無料・登録不要。">
+<meta property="og:type" content="website"><meta property="og:title" content="忘年会の傾斜割り勘"><meta property="og:description" content="上司は多め、新人と飲まない人は少なめ。LINEに貼る文まで出ます。">
+<meta property="og:url" content="https://sugi-kenshin.github.io/sugizaki-studio/tools/warikan.html"><meta property="og:image" content="https://sugi-kenshin.github.io/sugizaki-studio/tools/img/warikan.png"><meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box;margin:0}body{font-family:"Hiragino Sans","Noto Sans JP",sans-serif;background:#b3201b;color:#231815;line-height:1.6;padding:24px 14px 60px}main{max-width:560px;margin:auto}h1{color:#fff;font-size:30px;font-weight:900;line-height:1.25}.lead{color:#ffe3b0;font-weight:700;margin:6px 0 18px}
+.c{background:#fff6e2;border:4px solid #231815;border-radius:14px;padding:16px;margin-bottom:16px}label{font-weight:800}input,select{font:700 18px inherit;font-family:inherit;padding:8px;border:3px solid #231815;border-radius:9px;background:#fff;width:100%}
+.g{display:grid;grid-template-columns:1fr 76px 92px;gap:8px;align-items:center;margin-top:8px}.g b{font-size:16px}.h{font-size:13px;font-weight:700;color:#7a5b40}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.o{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px dashed #c9a877;padding:7px 0;font-weight:800}.o span:last-child{font-size:26px;font-weight:900;color:#b3201b}.o small{font-size:13px;color:#7a5b40}
+#e{font-weight:800;margin-top:10px}button{width:100%;font:900 18px "Hiragino Sans","Noto Sans JP",sans-serif;padding:13px;margin-top:12px;border:3px solid #231815;border-radius:12px;background:#f5b21b;cursor:pointer}.n{color:#fff;font-size:13px}.n a{color:#ffe3b0;font-weight:800}
+</style></head><body><main>
+<h1>忘年会の傾斜割り勘</h1><p class="lead">部長はいくら多く払うのか</p>
+<div class="c"><div class="two"><div><label for="t">お会計（円）</label><input id="t" type="number" inputmode="numeric" min="1" value="48600"></div><div><label for="u">きりのいい単位</label><select id="u"><option>100</option><option selected>500</option><option>1000</option></select></div></div>
+<div class="g h" style="margin-top:14px"><span>だれ</span><span>人数</span><span>重さ</span></div><div id="g"></div><p class="h" style="margin-top:8px">重さ1が基準。2なら2倍払う人、0なら払わない人。</p></div>
+<div class="c"><div id="o"></div><p id="e"></p><button id="b">LINEに貼る文をコピー</button></div>
+<p class="n">余りが出るように切り上げて計算しています。入力した内容はどこにも送られません。<br><br>作った人：<a href="https://coconala.com/users/6356687">スギザキスタジオ</a>。こういう1画面の道具を<a href="https://coconala.com/services/4454385">2,000円で作っています</a>。<br>ほかの道具：<a href="kaigi-meter.html">会議タクシーメーター</a></p>
+</main><script>
+const R=[['部長',1,2],['課長・先輩',2,1.4],['ふつうの人',5,1],['飲まない人',2,.7],['新人',2,.5]],$=i=>document.getElementById(i);let msg='';
+$('g').innerHTML=R.map((r,i)=>`<div class="g"><b>${r[0]}</b><input aria-label="${r[0]}の人数" id="n${i}" type="number" inputmode="numeric" min="0" value="${r[1]}"><input aria-label="${r[0]}の重さ" id="w${i}" type="number" inputmode="decimal" min="0" step="0.1" value="${r[2]}"></div>`).join('');
+function split(t,u,g){const s=g.reduce((a,r)=>a+r.n*r.w,0);if(!(t>0)||!(s>0))return null;const p=g.map(r=>r.w?Math.ceil(t*r.w/s/u-1e-9)*u:0);return{p,rest:g.reduce((a,r,i)=>a+r.n*p[i],0)-t}}
+function go(){const t=Math.round(+$('t').value),g=R.map((r,i)=>({k:r[0],n:Math.max(0,Math.floor(+$('n'+i).value||0)),w:Math.max(0,+$('w'+i).value||0)})),q=split(t,+$('u').value,g),f=v=>v.toLocaleString('ja-JP');
+if(!q){$('o').innerHTML='';$('e').textContent='お会計と、払う人の人数を入れてください';msg='';return}
+$('o').innerHTML=g.map((r,i)=>r.n?`<div class="o"><span>${r.k} <small>${r.n}人</small></span><span>${f(q.p[i])}円</span></div>`:'').join('');
+$('e').textContent=q.rest?`余り ${f(q.rest)}円（幹事のおつかれ代か、二次会へ）`:'ぴったりです';
+msg='今日の会費です\n'+g.map((r,i)=>r.n?`${r.k}：${f(q.p[i])}円\n`:'').join('')+`（お会計 ${f(t)}円${q.rest?`、余り ${f(q.rest)}円`:''}）`}
+document.addEventListener('input',go);go();
+$('b').onclick=async()=>{if(!msg)return;try{await navigator.clipboard.writeText(msg);$('b').textContent='コピーしました'}catch(e){prompt('コピーしてください',msg)}setTimeout(()=>$('b').textContent='LINEに貼る文をコピー',1800)};
+</script></body></html>
