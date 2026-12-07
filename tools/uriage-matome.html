@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#0f5f52">
+<title>売上メモを月のまとめにする見本（架空データ）</title>
+<style>
+:root{--ink:#1d2733;--sub:#5b6673;--line:#cfd5dc;--head:#eceff2;--bg:#f4f5f7;--acc:#0f5f52;--accbg:#dcefe9;--flag:#fff3cc}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;font-size:16px;line-height:1.6;padding-bottom:96px}
+.wrap{max-width:900px;margin:0 auto;padding:20px 12px 0}
+h1{font-size:21px;line-height:1.4;margin:0 0 6px}
+.lead{margin:0 0 14px;color:var(--sub);font-size:15px}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid #2b8a78;outline-offset:2px}
+.mono,.n{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.n{text-align:right}
+/* 操作バー */
+.actions{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+.actions div{max-width:900px;margin:0 auto;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:8px}
+.btn{min-height:48px;border-radius:6px;border:1px solid #9aa4af;background:#fff;font-size:14px;font-weight:600;padding:0 6px}
+.btn:active{background:var(--head)}
+.btn.main{background:var(--acc);border-color:var(--acc);color:#fff;font-size:16px}
+.btn.main:active{background:#0a4a40}
+.btn:disabled{opacity:.5;cursor:default}
+/* ブック */
+.book{background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.title{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:14px;font-weight:700}
+.title span{font-weight:400;color:var(--sub);font-size:13px}
+.tag{border:1px solid var(--acc);color:var(--acc);border-radius:4px;padding:0 6px;font-size:12px;font-weight:700;white-space:nowrap}
+.gridwrap{overflow:auto;max-height:min(60vh,540px);position:relative;-webkit-overflow-scrolling:touch}
+table.sheet{border-collapse:separate;border-spacing:0;min-width:640px;width:100%;font-size:15px}
+.sheet th,.sheet td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;height:44px}
+.sheet thead th{background:var(--head);font-weight:400;color:var(--sub);position:sticky;z-index:3;height:26px;font-size:12px}
+.sheet thead tr.l1 th{top:0}
+.sheet thead tr.l2 th{top:26px;height:34px;font-weight:700;color:var(--ink);font-size:13px;background:#f6f8fa}
+.sheet .rn{position:sticky;left:0;z-index:2;width:44px;min-width:44px;background:var(--head);text-align:center;color:var(--sub);font-size:12px}
+.sheet thead .rn{z-index:4}
+.sheet td input{display:block;width:100%;height:100%;min-height:43px;border:0;background:transparent;font:inherit;font-size:16px;color:var(--ink);padding:0 8px;border-radius:0}
+.sheet td input:focus{outline:2px solid var(--acc);outline-offset:-2px;background:#fff}
+.sheet td input.n{padding-right:10px}
+.sheet .st{font-size:12px;padding:0 8px;white-space:nowrap;color:var(--sub);width:96px}
+.sheet .st b{color:var(--acc)}
+.sheet tr.scan td{background:var(--accbg)}
+.sheet tr.scan .rn{box-shadow:inset 4px 0 var(--acc)}
+.sheet tr.dup td:not(.rn){background:var(--flag)}
+.sheet tr.bad td:not(.rn){background:repeating-linear-gradient(135deg,#f1f1f1 0 6px,#e6e8ea 6px 12px)}
+.sheet tr.bad .st{color:var(--ink);font-weight:700}
+.sheet tr.blank td:not(.rn){background:#f7f8f9}
+.sheet th.col-a{width:82px}.sheet th.col-b{width:128px}.sheet th.col-c{width:54px}.sheet th.col-d{width:74px}.sheet th.col-e{width:96px}.sheet .rn{width:36px;min-width:36px}.sheet td input{padding:0 6px}.sheet td input.n{padding-right:8px}
+.tabs{display:flex;background:var(--head);border-top:1px solid var(--line);padding:0 4px;gap:2px}
+.tab{min-height:44px;padding:0 16px;border:0;background:transparent;font-size:14px;border-top:3px solid transparent;color:var(--sub)}
+.tab[aria-selected=true]{background:#fff;color:var(--ink);font-weight:700;border-top-color:var(--acc)}
+.status{margin:10px 2px 0;font-size:14px;color:var(--sub);min-height:1.6em}
+/* まとめ */
+.sum{padding:0}
+.sum[hidden],.memo[hidden]{display:none}
+.empty{padding:36px 16px;color:var(--sub);text-align:center}
+.stale{background:var(--flag);border-bottom:1px solid var(--line);padding:10px 14px;font-size:14px}
+.sec{border-bottom:1px solid var(--line);padding:14px 14px 16px}
+.sec h2{margin:0 0 8px;font-size:14px;color:var(--sub);font-weight:700}
+.total{font-size:34px;line-height:1.2;font-weight:700;color:var(--acc)}
+.meta{margin:6px 0 0;font-size:14px;color:var(--sub)}
+.fix{margin:0;padding:0;list-style:none}
+.fix li{padding:9px 0;border-top:1px solid #e4e8ec;font-size:14px}
+.fix li:first-child{border-top:0}
+.fix li b{font-size:16px}
+.fix small{display:block;color:var(--sub);font-size:13px;margin-top:2px}
+.chart{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid #9aa4af;border-left:1px solid #9aa4af;padding:0 2px;margin-top:6px}
+.chart i{flex:1;min-width:2px;background:var(--acc);display:block;min-height:1px}
+.axis{display:flex;gap:2px;padding:0 2px;font-size:11px;color:var(--sub);height:20px;margin-bottom:6px}
+.axis span{flex:1;min-width:2px;position:relative;text-align:center}
+.axis span em{font-style:normal;position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+table.rank{width:100%;border-collapse:collapse;font-size:15px}
+.rank th{font-weight:400;font-size:12px;color:var(--sub);text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+.rank th.n{text-align:right}
+.rank td{padding:0 6px;height:44px;border-bottom:1px solid #e4e8ec;position:relative}
+.rank td.bar span{position:absolute;left:0;top:8px;bottom:8px;background:var(--accbg);z-index:0}
+.rank td.bar b{position:relative;z-index:1;font-weight:400}
+.after{margin:22px 2px 0;font-size:14px;color:var(--sub)}
+.after p{margin:0 0 8px}
+.after a{color:var(--acc);font-weight:700}
+@media (min-width:760px){
+ .sheet .rn{width:44px;min-width:44px}.sheet th.col-c,.sheet th.col-d{width:90px}.sheet td input{padding:0 8px}
+ h1{font-size:26px}.wrap{padding-top:36px}
+ .sheet td,.sheet th{height:36px}.sheet td input{min-height:35px;font-size:15px}
+ .sheet th.col-a{width:130px}.sheet th.col-b{width:210px}
+ .sum-g{display:grid;grid-template-columns:1fr 1fr}
+ .sum-g .sec:nth-child(odd){border-right:1px solid var(--line)}
+ .sum-g .wide{grid-column:1/-1;border-right:0!important}
+ .btn.main{font-size:16px}
+ .actions div{grid-template-columns:2fr 1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style></head><body>
+<main class="wrap">
+<h1><span style="display:inline-block">売上メモを、</span><span style="display:inline-block">ボタン1つで月のまとめに</span></h1>
+<p class="lead">下の表は、架空のカフェの、持ち帰り分の売上メモです。数量や単価を書き換えて「自動でまとめる」を押すと、まとめが作り直されます。</p>
+
+<div class="actions"><div>
+ <button class="btn main" id="run" type="button">自動でまとめる</button>
+ <button class="btn" id="add" type="button">1行足す</button>
+ <button class="btn" id="reset" type="button">最初に戻す</button>
+</div></div>
+
+<section class="book" aria-label="表計算風の見本">
+ <div class="title">喫茶つばめ　11月の持ち帰り<span>架空のデータです</span></div>
+ <div class="memo" id="memo" role="tabpanel" aria-labelledby="t1">
+  <div class="gridwrap" id="gw" tabindex="-1">
+   <table class="sheet" id="sheet"><thead>
+    <tr class="l1"><th class="rn"></th><th class="col-a">A</th><th class="col-b">B</th><th class="col-c">C</th><th class="col-d">D</th><th class="col-e">E</th><th>F</th></tr>
+    <tr class="l2"><th class="rn">1</th><th>日付</th><th>商品</th><th>数量</th><th>単価</th><th>支払方法</th><th>結果</th></tr>
+   </thead><tbody id="tb"></tbody></table>
+  </div>
+ </div>
+ <div class="sum" id="sum" role="tabpanel" aria-labelledby="t2" hidden></div>
+ <div class="tabs" role="tablist" aria-label="シート">
+  <button class="tab" role="tab" id="t1" aria-selected="true" aria-controls="memo" type="button">売上メモ</button>
+  <button class="tab" role="tab" id="t2" aria-selected="false" aria-controls="sum" tabindex="-1" type="button">月のまとめ</button>
+ </div>
+</section>
+<p class="status" id="msg" role="status" aria-live="polite"></p>
+
+<div class="after">
+ <p>実際の納品では、お使いのGoogleスプレッドシートの中にボタンが付きます。このページは動きを見てもらうための見本で、Googleにはつながっていません。入力した内容はこのページの中だけで扱い、外には送りません。</p>
+ <p>困っている作業があるときは、出品ページの見積り相談からお知らせください。<br><a href="https://coconala.com/services/4564147" rel="noopener">出品ページを見る</a></p>
+</div>
+</main>
+<script>
+var INIT=[["11/1", "カフェ ラテ", "1", "480", "現金"], ["11月1日", "サンドイッチ", "1", "680", "カード"], ["11/2", "サンドイッチ", "1", "680", "現金"], ["11/2", "カフェ ラテ", "１", "480", "現金"], ["11/3", "カフェラテ", "2", "480", "QR"], ["11月4日", "サンドイッチ", "2", "680", "現金"], ["11/4", "紅茶", "3", "４５０", "クレジット"], ["11/5", "ガトーショコラ", "1", "540", "カード"], ["11/5", "ガトーショコラ", "1", "540", "QR"], ["11/5", "ガトーショコラ", "1", "540", "QR"], ["2026/11/05", "ブレンド", "1", "420", "現金"], ["11/6", "ブレンドコーヒー", "1", "420", "現金"], ["11/6", "クッキー", "2", "200円", "現金"], ["11/6", "紅茶", "2", "450", "現金"], ["11月7日", "カプチーノ", "2", "500", "QR決済"], ["11/7", "ブレンド", "２", "420", "QR"], ["", "", "", "", ""], ["11/8", "紅茶", "1", "450", "クレジット"], ["11/8", "チーズ ケーキ", "1", "520", "現金"], ["11月9日", "カプチーノ", "2", "500", "現金"], ["11/9", "カフェ ラテ", "1", "480", "現金"], ["11/9", "紅茶", "？", "450", "現金"], ["11/10", "クッキー", "1", "200", "現金"], ["11/11", "ガトーショコラ", "1", "540", "QR"], ["11月11日", "ブレンド", "1", "420", "現金"], ["11/12", "紅茶", "２", "450", "現金"], ["11/12", "カフェラテ", "2", "480", "カード"], ["11/12", "ガトーショコラ", "2", "540", "QR"], ["11月13日", "カプチーノ", "2", "500", "QR決済"], ["11月13日", "カプチーノ", "2", "500", "QR決済"], ["11/13", "カプチーノ", "2", "500", "現金"], ["11/13", "カプチーノ", "1", "５００", "現金"], ["11/15", "紅茶", "3", "450", "現金"], ["11月15日", "カプチーノ", "3", "500", "現金"], ["11-16", "サンドイッチ", "2", "680", "現金"], ["11/16", "サンドイッチ", "1", "680", "現金"], ["11/17", "ブレンド", "1", "420", "カード"], ["", "", "", "", ""], ["11月18日", "紅茶", "3", "450円", "QR決済"], ["11/19", "チーズ ケーキ", "2", "520", "QR"], ["11/19", "チーズケーキ", "２", "520", "現金"], ["11/19", "ブレンド", "1", "420", "現金"], ["11月20日", "クッキー", "2", "200", "現金"], ["11/20", " チーズ ケーキ ", "1", "520", "現金"], ["11/20", "カフェ ラテ", "1", "480", "クレジット"], ["11/21", "サンドイッチ", "2", "680", "現金"], ["11/21", "サンドイッチ", "2", "680", "現金"], ["11月21日", "カフェラテ", "1", "４８０", "現金"], ["11/22", "チーズ ケーキ", "1", "520", "現金"], ["11/22", "ブレンドコーヒー", "1", "420", "現金"], ["11/23", "クッキー", "１", "200", "現金"], ["11月23日", "カフェ ラテ", "1", "480", "QR決済"], ["11/25", "ガトーショコラ", "3", "540", "カード"], ["", "", "", "", ""], ["11/25", "カフェラテ", "1", "480", "現金"], ["11/26", "クッキー", "1", "200", "クレジット"], ["11月26日", "ガトーショコラ", "1", "５４０", "現金"], ["11/27", "ブレンド", "２", "420", "カード"], ["11/27", "カフェ ラテ", "3", "480", "現金"], ["11/28", "ガトーショコラ", "1", "540", "現金"]];
+var rows=[],last=null,running=false,dirty=false,hasRun=false;
+var $=function(id){return document.getElementById(id)};
+var tb=$('tb'),gw=$('gw'),sumEl=$('sum'),msg=$('msg');
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+var FW=/[０-９Ａ-Ｚａ-ｚ／．，－：￥]/,HK=/[ｦ-ﾟ]/;
+var PAYA={'現金':'現金','カード':'カード','クレジット':'カード','クレカ':'カード','クレジットカード':'カード','qr':'QR決済','qr決済':'QR決済','paypay':'QR決済'};
+var ITEMA={'ブレンドコーヒー':'ブレンド'};
+function nk(s){return String(s==null?'':s).normalize('NFKC')}
+function yen(n){return '¥'+String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+function cut(s){s=String(s);return s.length>10?s.slice(0,10)+'…':s}
+function pd(s){var t=nk(s).replace(/\s+/g,''),m,mo,d;
+ if(m=t.match(/^(\d{1,2})[\/\-.](\d{1,2})$/)){mo=+m[1];d=+m[2]}
+ else if(m=t.match(/^(\d{1,2})月(\d{1,2})日?$/)){mo=+m[1];d=+m[2]}
+ else if(m=t.match(/^(\d{4})[\/\-.年](\d{1,2})[\/\-.月](\d{1,2})日?$/)){mo=+m[2];d=+m[3]}
+ else return null;
+ var x=new Date(2026,mo-1,d);if(mo<1||mo>12||x.getMonth()!==mo-1||x.getDate()!==d)return null;
+ return {mo:mo,d:d,std:/^\d{1,2}\/\d{1,2}$/.test(t)}}
+function pn(s,max){var t=nk(s).trim(),u=t.replace(/[,\s¥円個点]/g,'');
+ if(!/^\d+$/.test(u))return null;var v=parseInt(u,10);if(v<1||v>max)return null;return {v:v,std:u===t}}
+function summarize(R){
+ var o={total:0,used:0,blank:0,bad:[],dup:[],dupSum:0,fw:0,vr:0,fixedRows:0,per:[],days:{},items:{},pays:{},exV:null,exF:null},seen={};
+ R.forEach(function(r,i){
+  var n=i+2,raw=[r[0],r[1],r[2],r[3],r[4]].map(function(x){return String(x==null?'':x)});
+  if(raw.every(function(x){return !x.trim()})){o.blank++;o.per.push('blank');return}
+  var why=[],d=pd(raw[0]),it=nk(raw[1]).replace(/\s+/g,''),q=pn(raw[2],999),p=pn(raw[3],99999),py=nk(raw[4]).replace(/\s+/g,'');
+  if(!raw[0].trim())why.push('日付が空欄です');else if(!d)why.push('日付「'+cut(raw[0])+'」を読めませんでした');
+  if(!it)why.push('商品が空欄です');
+  if(!raw[2].trim())why.push('数量が空欄です');else if(!q)why.push('数量「'+cut(raw[2])+'」は1〜999の整数ではありません');
+  if(!raw[3].trim())why.push('単価が空欄です');else if(!p)why.push('単価「'+cut(raw[3])+'」は1〜99999の整数ではありません');
+  if(!py)why.push('支払方法が空欄です');
+  if(why.length){o.bad.push({n:n,why:why});o.per.push('bad');return}
+  var item=ITEMA[it]||it,pay=PAYA[py.toLowerCase()]||py,fx=false;
+  raw.forEach(function(c,ci){if(FW.test(c)){o.fw++;fx=true;if(!o.exF)o.exF=n+'行目の'+['日付','商品','数量','単価','支払方法'][ci]}});
+  var vs=[[!d.std,raw[0].trim(),d.mo+'/'+d.d],[item!==nk(raw[1]).trim()||HK.test(raw[1]),raw[1].trim(),item],[!q.std,raw[2].trim(),String(q.v)],[!p.std,raw[3].trim(),String(p.v)],[pay!==nk(raw[4]).trim(),raw[4].trim(),pay]];
+  vs.forEach(function(v){if(v[0]&&!(FW.test(v[1])&&nk(v[1]).trim()===v[2])){o.vr++;fx=true;if(!o.exV&&!FW.test(v[1]))o.exV=cut(v[1])+'」→「'+cut(v[2])}});
+  if(fx)o.fixedRows++;
+  var sub=q.v*p.v,key=[d.mo,d.d,item,q.v,p.v,pay].join('|'),dp=!!seen[key];seen[key]=1;
+  if(dp){o.dup.push(n);o.dupSum+=sub}
+  o.total+=sub;o.used++;o.per.push(dp?'dup':(fx?'fix':'ok'));
+  var dk=d.mo*100+d.d;o.days[dk]=(o.days[dk]||0)+sub;
+  var a=o.items[item]=o.items[item]||{qty:0,sum:0};a.qty+=q.v;a.sum+=sub;
+  var b=o.pays[pay]=o.pays[pay]||{qty:0,sum:0};b.qty+=q.v;b.sum+=sub;
+ });
+ return o}
+/* 表 */
+function mark(tr,t){tr.classList.remove('scan','dup','bad','blank');var s=tr.lastChild;s.textContent='';
+ if(t==='dup'||t==='bad'||t==='blank')tr.classList.add(t);
+ var l={ok:'',fix:'直した',dup:'重複？ 要確認',bad:'読めない',blank:'空行'}[t];
+ if(l){if(t==='fix'){var b=document.createElement('b');b.textContent=l;s.appendChild(b)}else s.textContent=l}}
+function mkRow(r,i){var tr=document.createElement('tr'),th=document.createElement('th');th.className='rn';th.scope='row';th.textContent=i+2;tr.appendChild(th);
+ var nm=['日付','商品','数量','単価','支払方法'];
+ for(var c=0;c<5;c++){(function(c){var td=document.createElement('td'),inp=document.createElement('input');inp.type='text';inp.value=r[c];inp.maxLength=30;inp.autocomplete='off';
+  inp.setAttribute('aria-label',(i+2)+'行目 '+nm[c]);if(c===2||c===3)inp.className='n';
+  inp.addEventListener('input',function(){rows[i][c]=inp.value;mark(tr,'ok');setDirty()});td.appendChild(inp);tr.appendChild(td)})(c)}
+ var st=document.createElement('td');st.className='st';tr.appendChild(st);return tr}
+function build(){tb.textContent='';rows=INIT.map(function(r){return r.slice()});rows.forEach(function(r,i){tb.appendChild(mkRow(r,i))})}
+function setDirty(){if(hasRun&&!dirty){dirty=true;renderSum()}}
+function say(t){msg.textContent=t}
+function tabTo(k,focus){var m=k==='memo';$('memo').hidden=!m;sumEl.hidden=m;
+ $('t1').setAttribute('aria-selected',m);$('t2').setAttribute('aria-selected',!m);$('t1').tabIndex=m?0:-1;$('t2').tabIndex=m?-1:0;if(focus)$(m?'t1':'t2').focus()}
+$('t1').onclick=function(){tabTo('memo')};$('t2').onclick=function(){tabTo('sum')};
+document.querySelector('.tabs').addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowLeft'){tabTo($('t1').getAttribute('aria-selected')==='true'?'sum':'memo',true)}});
+/* まとめ表示 */
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function sec(h,cls){var s=el('section','sec'+(cls?' '+cls:''));s.appendChild(el('h2','',h));return s}
+function rank(map,label){var t=el('table','rank'),hd=el('tr');[['','' ],['数量','n'],['売上','n']].forEach(function(x,i){hd.appendChild(el('th',x[1],i?x[0]:label))});t.appendChild(hd);
+ var ks=Object.keys(map).sort(function(a,b){return map[b].sum-map[a].sum}),mx=ks.length?map[ks[0]].sum:1;
+ ks.forEach(function(k){var tr=el('tr'),a=el('td','bar'),sp=el('span');sp.style.width=Math.round(map[k].sum/mx*100)+'%';a.appendChild(sp);a.appendChild(el('b','',k));
+  tr.appendChild(a);tr.appendChild(el('td','n mono',map[k].qty));tr.appendChild(el('td','n mono',yen(map[k].sum)));t.appendChild(tr)});return t}
+function renderSum(){sumEl.textContent='';var o=last;
+ if(!o){sumEl.appendChild(el('div','empty','まだまとめていません。「自動でまとめる」を押してください。'));return}
+ if(dirty)sumEl.appendChild(el('div','stale','表を書き換えました。もう一度「自動でまとめる」を押すと、この結果が更新されます。'));
+ var g=el('div','sum-g');
+ var s1=sec('売上合計','wide');s1.appendChild(el('div','total n mono',yen(o.total)));
+ s1.appendChild(el('p','meta','読めた行 '+o.used+'行　重複の疑いの行も含めた金額です'));g.appendChild(s1);
+ var s2=sec('直した所','wide'),ul=el('ul','fix');
+ function li(b,t,sm){var l=el('li');l.appendChild(el('b','mono',b));l.appendChild(document.createTextNode(' '+t));if(sm)l.appendChild(el('small','',sm));ul.appendChild(l)}
+ li(o.vr+'か所','表記ゆれをそろえました',o.exV?'例：「'+o.exV+'」':'今回は見つかりませんでした');
+ li(o.fw+'か所','全角の文字を半角にしました',o.exF?'例：'+o.exF:'今回は見つかりませんでした');
+ li(o.blank+'行','空行を飛ばしました');
+ li(o.dup.length+'行','重複の疑いがあります。消していません',o.dup.length?(o.dup.map(function(n){return n+'行目'}).join('、')+'。確認してください。合計には含めています。含めない場合の合計は '+yen(o.total-o.dupSum)+' です。'):'同じ日・商品・数量・単価・支払方法の行はありませんでした。');
+ var lb=el('li');lb.appendChild(el('b','mono',o.bad.length+'行'));lb.appendChild(document.createTextNode(' 読めなかった行（合計に入れていません）'));
+ if(o.bad.length)o.bad.forEach(function(b){lb.appendChild(el('small','',b.n+'行目：'+b.why.join('、')))});else lb.appendChild(el('small','','ありませんでした'));ul.appendChild(lb);
+ s2.appendChild(ul);
+ /* 日別 */
+ var ks=Object.keys(o.days).map(Number).sort(function(a,b){return a-b}),list=[];
+ if(ks.length){var a=ks[0],z=ks[ks.length-1],da=new Date(2026,Math.floor(a/100)-1,a%100),dz=new Date(2026,Math.floor(z/100)-1,z%100);
+  if((dz-da)/864e5<=45){for(var d=new Date(da);d<=dz;d.setDate(d.getDate()+1))list.push((d.getMonth()+1)*100+d.getDate())}else list=ks}
+ var s3=sec('日別の売上','wide'),mx=0,best=0;list.forEach(function(k){var v=o.days[k]||0;if(v>mx){mx=v;best=k}});
+ var ch=el('div','chart');ch.setAttribute('role','img');ch.setAttribute('aria-label','日別の売上の棒グラフ。いちばん多い日は'+Math.floor(best/100)+'/'+best%100+'で'+yen(mx));
+ var ax=el('div','axis');ax.setAttribute('aria-hidden','true');
+ list.forEach(function(k,i){var v=o.days[k]||0,b=el('i');b.style.height=mx?Math.max(v?2:0,v/mx*100)+'%':'0';b.title=Math.floor(k/100)+'/'+k%100+'　'+yen(v);ch.appendChild(b);
+  var sp=el('span');if(i%5===0||i===list.length-1&&0){sp.appendChild(el('em','',Math.floor(k/100)+'/'+k%100))}ax.appendChild(sp)});
+ s3.appendChild(ch);s3.appendChild(ax);s3.appendChild(el('p','meta',mx?'いちばん多い日：'+Math.floor(best/100)+'/'+best%100+'（'+yen(mx)+'）':'売上のある日がありません'));g.appendChild(s3);
+ var s4=sec('商品別の売上');s4.appendChild(rank(o.items,'商品'));g.appendChild(s4);
+ var s5=sec('支払方法別の売上');s5.appendChild(rank(o.pays,'支払方法'));g.appendChild(s5);g.appendChild(s2);
+ sumEl.appendChild(g)}
+/* 実行 */
+function run(){if(running)return;running=true;['run','add','reset'].forEach(function(i){$(i).disabled=true});
+ var o=summarize(rows),trs=tb.children,n=trs.length,t0=null,done=0,prev=null;tabTo('memo');
+ function finish(){if(prev)prev.classList.remove('scan');for(var i=done;i<n;i++)mark(trs[i],o.per[i]);
+  last=o;hasRun=true;dirty=false;renderSum();tabTo('sum');running=false;['run','add','reset'].forEach(function(i){$(i).disabled=false});
+  say('まとめ終わりました。読めた行 '+o.used+'行、読めなかった行 '+o.bad.length+'行。');
+  document.querySelector('.book').scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'})}
+ if(reduce||!n){finish();return}
+ say('1行ずつ読んでいます');
+ function step(ts){if(t0===null)t0=ts;var k=Math.min(n,Math.floor((ts-t0)/2000*n));
+  while(done<k){mark(trs[done],o.per[done]);done++}
+  if(k<n){if(prev)prev.classList.remove('scan');prev=trs[k];prev.classList.add('scan');
+   var top=prev.offsetTop-gw.clientHeight/2;gw.scrollTop=Math.max(0,top);say((k+1)+' / '+n+' 行目を読んでいます');requestAnimationFrame(step)}
+  else finish()}
+ requestAnimationFrame(step)}
+$('run').onclick=run;
+$('add').onclick=function(){if(running)return;var r=['11/29','カフェラテ','1','480','現金'];rows.push(r);var tr=mkRow(r,rows.length-1);tb.appendChild(tr);tabTo('memo');
+ if(hasRun)setDirty();gw.scrollTop=gw.scrollHeight;say('最後に1行足しました（'+(rows.length+1)+'行目）。書き換えて、もう一度まとめてみてください。')};
+$('reset').onclick=function(){if(running)return;build();last=null;hasRun=false;dirty=false;renderSum();tabTo('memo');gw.scrollTop=0;say('最初の状態に戻しました。')};
+build();renderSum();say('架空のデータ '+INIT.length+'行。数量や単価を書き換えてみてください。');
+window.__calc={summarize:summarize,rows:function(){return rows},last:function(){return last}};
+</script></body></html>
