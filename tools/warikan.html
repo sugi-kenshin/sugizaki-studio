@@ -15,7 +15,7 @@
 <div class="c"><div class="two"><div><label for="t">お会計（円）</label><input id="t" type="number" inputmode="numeric" min="1" value="48600"></div><div><label for="u">きりのいい単位</label><select id="u"><option>100</option><option selected>500</option><option>1000</option></select></div></div>
 <div class="g h" style="margin-top:14px"><span>だれ</span><span>人数</span><span>重さ</span></div><div id="g"></div><p class="h" style="margin-top:8px">重さ1が基準。2なら2倍払う人、0なら払わない人。</p></div>
 <div class="c"><div id="o"></div><p id="e"></p><button id="b">LINEに貼る文をコピー</button></div>
-<p class="n">余りが出るように切り上げて計算しています。入力した内容はどこにも送られません。<br><br>作った人：<a href="https://coconala.com/users/6356687">スギザキスタジオ</a>。こういう1画面の道具を<a href="https://coconala.com/services/4454385">2,000円で作っています</a>。<br>ほかの道具：<a href="kaigi-meter.html">会議タクシーメーター</a></p>
+<p class="n">余りが出るように切り上げて計算しています。入力した内容はどこにも送られません。<br><br>作った人：<a href="https://coconala.com/users/6356687">スギザキスタジオ</a>。こういう1画面の道具を<a href="https://coconala.com/services/4454385">5,000円で作っています</a>。<br>ほかの道具：<a href="kaigi-meter.html">会議タクシーメーター</a></p>
 </main><script>
 const R=[['部長',1,2],['課長・先輩',2,1.4],['ふつうの人',5,1],['飲まない人',2,.7],['新人',2,.5]],$=i=>document.getElementById(i);let msg='';
 $('g').innerHTML=R.map((r,i)=>`<div class="g"><b>${r[0]}</b><input aria-label="${r[0]}の人数" id="n${i}" type="number" inputmode="numeric" min="0" value="${r[1]}"><input aria-label="${r[0]}の重さ" id="w${i}" type="number" inputmode="decimal" min="0" step="0.1" value="${r[2]}"></div>`).join('');
