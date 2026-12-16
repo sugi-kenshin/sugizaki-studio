@@ -18,7 +18,7 @@ button{width:100%;font:900 17px "Hiragino Sans","Noto Sans JP",sans-serif;paddin
 <div class="c"><div class="g h"><span>学年</span><span>人数</span><span>1人あたり（円）</span></div><div id="g"></div>
 <p class="h" style="margin-top:8px">初期値は、インテージ「2026年お年玉調査」（2026年のお正月の分。2025年12月発表）で、その学年に渡す金額としていちばん多く選ばれた金額帯の上限です。家の決まりに合わせて変えてください。</p></div>
 <div class="c"><div class="t" id="t"></div><p class="s" id="s"></p><p class="s" id="v"></p><button id="b">メモ用の文をコピー</button></div>
-<p class="n">比べている「予算の平均」は、同じ調査でお年玉を渡す予定の人の予算総額の平均（24,039円）です。調査は2025年11月、15〜79歳5,000人へのインターネット調査。入力した内容はどこにも送られません。<br><br>作った人：<a href="https://coconala.com/users/6356687">スギザキスタジオ</a>。こういう1画面の道具を<a href="https://coconala.com/services/4454385">2,000円で作っています</a>。<br>ほかの道具：<a href="warikan.html">忘年会の傾斜割り勘</a></p>
+<p class="n">比べている「予算の平均」は、同じ調査でお年玉を渡す予定の人の予算総額の平均（24,039円）です。調査は2025年11月、15〜79歳5,000人へのインターネット調査。入力した内容はどこにも送られません。<br><br>作った人：<a href="https://coconala.com/users/6356687">スギザキスタジオ</a>。こういう1画面の道具を<a href="https://coconala.com/services/4454385">5,000円で作っています</a>。<br>ほかの道具：<a href="warikan.html">忘年会の傾斜割り勘</a></p>
 </main><script>
 const R=[['小学生未満',0,1000],['小学校低学年',2,3000],['小学校高学年',1,5000],['中学生',1,5000],['高校生',1,10000],['大学生など',0,10000]],AVG=24039,$=i=>document.getElementById(i),f=v=>v.toLocaleString('ja-JP');let msg='';
 $('g').innerHTML=R.map((r,i)=>`<div class="g"><b>${r[0]}</b><input aria-label="${r[0]}の人数" id="n${i}" type="number" inputmode="numeric" min="0" value="${r[1]}"><input aria-label="${r[0]}の金額" id="a${i}" type="number" inputmode="numeric" min="0" step="500" value="${r[2]}"></div>`).join('');
